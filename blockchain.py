@@ -8,17 +8,15 @@ def sha256(data):
     return hashlib.sha256(data.encode()).hexdigest()
 
 class VoteTransaction:
-    def __init__(self, voter_hash, delegate, original_user_id):
+    def __init__(self, voter_hash, delegate):
         self.voter_hash = voter_hash
         self.delegate = delegate
-        self.original_user_id = original_user_id
         self.timestamp = time.time()
 
     def to_dict(self):
         return {
             'voter_hash': self.voter_hash,
             'delegate': self.delegate,
-            'original_user_id': self.original_user_id,
             'timestamp': self.timestamp
         }
 
@@ -67,8 +65,9 @@ class Blockchain:
         """Select validator using Proof-of-Stake from eligible users who haven't voted"""
         eligible = [uid for uid in self.contract.users if uid not in self.contract.voted]
         if eligible:
-            # Simple PoS: select from eligible users (could be enhanced with stake amounts)
-            return eligible[0]
+            # Simple PoS: select from eligible users and hash the validator ID for anonymity
+            selected_validator = eligible[0]
+            return self.contract.hash_user_id(selected_validator)
         return "default_validator"
 
     def add_transaction(self, user_id, delegate):
@@ -80,7 +79,7 @@ class Blockchain:
         
         # Create transaction with hashed user ID for anonymity
         voter_hash = self.contract.hash_user_id(user_id)
-        transaction = VoteTransaction(voter_hash, delegate, user_id)
+        transaction = VoteTransaction(voter_hash, delegate)
         self.pending_transactions.append(transaction)
         
         # Mark user as voted

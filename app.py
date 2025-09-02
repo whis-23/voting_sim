@@ -104,6 +104,9 @@ if page == "🏠 Home":
 elif page == "🗳️ Vote":
     st.header("🗳️ Cast Your Vote")
     
+    # Privacy notice
+    st.info("🔒 **Privacy Notice**: Your user ID will be hashed before being stored in the blockchain. Your vote choice (delegate) will be publicly visible, but your identity will remain anonymous.")
+    
     # Display current user info
     st.subheader("Select Your User ID")
     
@@ -297,17 +300,19 @@ elif page == "👥 Users":
     with col3:
         st.metric("Users Voted", len(voted_users))
     
-    # User table
-    st.subheader("User Details")
+    # Privacy notice
+    st.info("🔒 **Privacy Notice**: Individual user voting status is hidden to protect anonymity. Only aggregate statistics are shown.")
     
-    # Create user dataframe display
-    st.write("| User ID | Age | Eligible | Status |")
-    st.write("|----------|-----|----------|--------|")
+    # User table (without revealing who voted)
+    st.subheader("User Demographics")
+    
+    # Create user dataframe display (age and eligibility only)
+    st.write("| User ID | Age | Eligible |")
+    st.write("|----------|-----|----------|")
     
     for user_id, age in users.items():
-        status = "Voted" if user_id in voted_users else "Not Voted"
         eligible = "Yes" if age >= 18 else "No"
-        st.write(f"| {user_id} | {age} | {eligible} | {status} |")
+        st.write(f"| {user_id} | {age} | {eligible} |")
     
     # Age distribution summary
     st.subheader("Age Distribution Summary")
@@ -329,6 +334,17 @@ elif page == "👥 Users":
     
     for age_group, count in age_groups.items():
         st.write(f"**{age_group}**: {count} users")
+    
+    # Voting privacy explanation
+    st.subheader("🔒 How Privacy is Maintained")
+    st.markdown("""
+    - **User IDs are hashed** before being stored in the blockchain
+    - **Individual voting patterns are hidden** - no one can see who voted for whom
+    - **Delegate choices are public** - everyone can see vote distribution
+    - **Validator identities are hashed** - block creators remain anonymous
+    - **User demographics are visible** - age and eligibility for transparency
+    - **Voting status is aggregated** - only total counts, not individual status
+    """)
 
 elif page == "ℹ️ About":
     st.header("ℹ️ About the System")
@@ -336,43 +352,25 @@ elif page == "ℹ️ About":
     st.markdown("""
     ## Blockchain-Based Voting System
     
-    This system demonstrates the implementation of a secure and transparent voting mechanism using blockchain technology.
+    A secure and transparent voting mechanism using blockchain technology.
     
-    ### Key Components:
+    ### Key Features:
     
-    **1. Smart Contract (`VotingSmartContract`)**
-    - Manages 100 users with random ages (18-80)
-    - Enforces voting rules (age 18+, one vote per user)
-    - Validates delegate selection
-    - Maintains voting history
+    - **100 users** with random ages (18-80)
+    - **5 delegates** (D1, D2, D3, D4, D5)
+    - **One vote per user** enforcement
+    - **Age 18+** requirement
+    - **User anonymity** via hashing
+    - **Proof-of-Stake** consensus
+    - **Smart contract** rule enforcement
     
-    **2. Blockchain (`Blockchain`)**
-    - Implements Proof-of-Stake consensus
-    - Creates immutable blocks with voting transactions
-    - Selects validators from eligible users
-    - Maintains chain integrity
+    ### Privacy Features:
     
-    **3. Streamlit Frontend**
-    - User-friendly voting interface
-    - Real-time blockchain exploration
-    - Comprehensive analytics and reporting
-    - User management dashboard
-    
-    ### Technical Features:
-    
-    - **Anonymity**: User IDs are hashed for privacy
-    - **Immutability**: Once recorded, votes cannot be altered
-    - **Transparency**: All transactions are publicly visible
-    - **Security**: Smart contracts enforce voting rules
-    - **Consensus**: PoS mechanism for block validation
-    
-    ### Learning Outcomes:
-    
-    - Understanding blockchain as an immutable ledger
-    - Applying smart contracts to enforce voting rules
-    - Using Streamlit for real-time blockchain interaction
-    - Simulating Proof-of-Stake validator selection
-    - Experience secure design via anonymization and access control
+    - 🔒 User IDs are hashed (SHA-256)
+    - 🔒 Individual voting patterns hidden
+    - 🔒 Delegate choices are public
+    - 🔒 Validator identities are hashed
+    - 🔒 Immutable blockchain records
     """)
 
 # Footer
