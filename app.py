@@ -3,6 +3,7 @@
 import streamlit as st
 from blockchain import Blockchain
 import time
+import pandas as pd
 
 # Page configuration
 st.set_page_config(
@@ -226,13 +227,21 @@ elif page == "📊 Results":
         voting_history = st.session_state.blockchain.get_voting_history()
         
         if voting_history:
-            # Create a simple table display
-            st.write("| Block | Delegate | Voter Hash | Timestamp | Validator |")
-            st.write("|-------|----------|------------|-----------|-----------|")
-            
+            # Create data for Streamlit table
+            table_data = []
             for vote in voting_history:
                 timestamp = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(vote['timestamp']))
-                st.write(f"| {vote['block_index']} | {vote['delegate']} | {vote['voter_hash'][:16]}... | {timestamp} | {vote['validator']} |")
+                table_data.append({
+                    'Block': vote['block_index'],
+                    'Delegate': vote['delegate'],
+                    'Voter Hash': vote['voter_hash'][:16] + '...',
+                    'Timestamp': timestamp,
+                    'Validator': vote['validator'][:16] + '...' if vote['validator'] != 'genesis' else 'genesis'
+                })
+            
+            # Display as Streamlit table
+            df = pd.DataFrame(table_data)
+            st.table(df)
 
 elif page == "⛓️ Blockchain":
     st.header("⛓️ Blockchain Explorer")
@@ -307,12 +316,18 @@ elif page == "👥 Users":
     st.subheader("User Demographics")
     
     # Create user dataframe display (age and eligibility only)
-    st.write("| User ID | Age | Eligible |")
-    st.write("|----------|-----|----------|")
-    
+    user_table_data = []
     for user_id, age in users.items():
         eligible = "Yes" if age >= 18 else "No"
-        st.write(f"| {user_id} | {age} | {eligible} |")
+        user_table_data.append({
+            'User ID': user_id,
+            'Age': age,
+            'Eligible': eligible
+        })
+    
+    # Display as Streamlit table
+    user_df = pd.DataFrame(user_table_data)
+    st.dataframe(user_df, use_container_width=True)
     
     # Age distribution summary
     st.subheader("Age Distribution Summary")
